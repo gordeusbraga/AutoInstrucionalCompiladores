@@ -1,15 +1,3 @@
-/*
- ============================================================================
- Name        : main.c
- Description : Compilador para um subconjunto de JavaScript
-               (análise léxica, sintática e semântica)
- Disciplina  : Compiladores - Profª Amanda Danielle Lima de Oliveira
- Integrantes : David Henrique de Assis Carvalho
-               Matheus Braga Carraro Pedrosa
-               Miguel Silva Pinheiro
- ============================================================================
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include "erros.h"
@@ -27,20 +15,20 @@ char *ler_arquivo(const char *caminho) {
 		return NULL;
 	}
 
-	if (fseek(arquivo, 0, SEEK_END) != 0) {        // Ir para o fim do arquivo
+	if (fseek(arquivo, 0, SEEK_END) != 0) {
 		perror("Erro ao percorrer o arquivo");
 		fclose(arquivo);
 		return NULL;
 	}
 
-	long tamanho = ftell(arquivo);                // Descobrir tamanho
+	long tamanho = ftell(arquivo);
 	if (tamanho < 0) {
 		perror("Erro ao obter o tamanho do arquivo");
 		fclose(arquivo);
 		return NULL;
 	}
 
-	rewind(arquivo);                              // Voltar ao inicio
+	rewind(arquivo);
 	char *buffer = (char *) malloc((size_t)tamanho + 1);
 	if (buffer == NULL) {
 		fprintf(stderr, "Memoria insuficiente\n");
@@ -86,7 +74,7 @@ int main(int argc, char *argv[]) {
 	ListaErros erros;
 	erros_iniciar(&erros);
 
-	/* 1. Análise léxica */
+
 	Lexer lx;
 	lexer_iniciar(&lx, codigo, &erros);
 	int erros_lexicos = analisar_lexico(&lx);
@@ -98,7 +86,7 @@ int main(int argc, char *argv[]) {
 	titulo("TABELA DE SIMBOLOS INICIAL (LEXICO)");
 	imprimir_simbolos_lexicos(&lx);
 
-	/* 2. Análise sintática (só se o léxico não teve erros) */
+
 	No *ast = NULL;
 	int erros_sintaticos = 0;
 	if (erros_lexicos == 0) {
@@ -112,7 +100,7 @@ int main(int argc, char *argv[]) {
 		}
 	}
 
-	/* 3. Análise semântica (só se a sintática não teve erros) */
+
 	Semantico sem = { 0 };
 	int erros_semanticos = 0;
 	if (ast != NULL && erros_sintaticos == 0) {

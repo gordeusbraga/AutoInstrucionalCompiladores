@@ -1,30 +1,3 @@
-/*
- * Analisador sintático descendente recursivo (LL(1)).
- * Cada regra da gramática (ver README / relatório) é uma função.
- *
- * programa       -> { declaracao } FIM
- * declaracao     -> decl_var | decl_funcao | comando
- * decl_var       -> ("let" | "const") IDENT [ "=" expressao ] ";"
- * decl_funcao    -> "function" IDENT "(" [ IDENT { "," IDENT } ] ")" bloco
- * comando        -> bloco | cmd_if | cmd_while | cmd_return | cmd_break | expressao ";"
- * bloco          -> "{" { declaracao } "}"
- * cmd_if         -> "if" "(" expressao ")" comando [ "else" comando ]
- * cmd_while      -> "while" "(" expressao ")" comando
- * cmd_return     -> "return" [ expressao ] ";"
- * cmd_break      -> "break" ";"
- * expressao      -> atribuicao
- * atribuicao     -> ou [ "=" atribuicao ]
- * ou             -> e { "||" e }
- * e              -> igualdade { "&&" igualdade }
- * igualdade      -> relacional { ("==" | "!=" | "===" | "!==") relacional }
- * relacional     -> aditiva { ("<" | "<=" | ">" | ">=") aditiva }
- * aditiva        -> multiplicativa { ("+" | "-") multiplicativa }
- * multiplicativa -> unaria { ("*" | "/" | "%") unaria }
- * unaria         -> ("!" | "-") unaria | posfixa
- * posfixa        -> primaria { "(" [ expressao { "," expressao } ] ")" | "." IDENT }
- * primaria       -> NUMERO | STRING | "true" | "false" | "null" | IDENT | "(" expressao ")"
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
@@ -65,8 +38,6 @@ static const char *descrever(const Token *t) {
 }
 
 
-/* Em modo pânico os erros seguintes são ignorados até sincronizar,
- * para um erro não gerar uma cascata de mensagens. */
 static void erro_sintatico(Parser *p, const Token *t, const char *formato, ...) {
 
     if (p->panico) {
@@ -91,7 +62,7 @@ static const Token *esperar(Parser *p, TipoToken tipo, const char *o_que) {
         return avancar(p);
     }
 
-    /* ';' faltando: aponta para o fim da linha anterior, onde ele deveria estar. */
+
     if (tipo == TK_PONTO_VIRGULA && p->pos > 0 && !p->panico) {
         const Token *anterior = &p->tokens->itens[p->pos - 1];
         erros_adicionar(p->lista_erros, FASE_SINTATICA, anterior->linha, anterior->coluna,
@@ -105,8 +76,7 @@ static const Token *esperar(Parser *p, TipoToken tipo, const char *o_que) {
     return NULL;
 }
 
-/* Recuperação em modo pânico: descarta tokens até o fim do comando
- * (';'), o fim de um bloco ('}') ou o início de um novo comando. */
+
 static void sincronizar(Parser *p, size_t inicio_comando) {
 
     while (!verificar(p, TK_FIM)) {
@@ -121,15 +91,13 @@ static void sincronizar(Parser *p, size_t inicio_comando) {
         avancar(p);
     }
 
-    /* Garante progresso: se o comando não consumiu nada, descarta um token. */
+
     if (p->pos == inicio_comando) {
         avancar(p);
     }
     p->panico = 0;
 }
 
-
-/* ---------------------------- Expressões ---------------------------- */
 
 static No *primaria(Parser *p) {
 
@@ -206,7 +174,7 @@ static No *unaria(Parser *p) {
     return posfixa(p);
 }
 
-/* Monta um nó binário: esquerda <op> direita */
+
 static No *binario(const Token *op, No *esquerda, No *direita) {
     No *no = ast_novo(NO_BINARIO, op->lexema, op->linha, op->coluna);
     no->operador = op->tipo;
@@ -298,8 +266,6 @@ static No *expressao(Parser *p) {
     return atribuicao(p);
 }
 
-
-/* ----------------------------- Comandos ----------------------------- */
 
 static No *bloco(Parser *p) {
 

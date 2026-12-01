@@ -3,11 +3,6 @@
 
 #include <stddef.h>
 
-/*
- * Tabela hash com encadeamento (chave: string, valor: ponteiro genérico).
- * Também guarda a ordem de inserção, para imprimir na ordem em que os
- * nomes aparecem no código.
- */
 
 typedef struct Entrada {
     char           *chave;

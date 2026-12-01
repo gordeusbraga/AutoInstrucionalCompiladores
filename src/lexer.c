@@ -111,7 +111,7 @@ static void avancar(Lexer *lx) {
     if (c == '\n') {
         lx->linha++;
         lx->coluna = 1;
-    } else if (((unsigned char)c & 0xC0) != 0x80) {   /* não conta bytes de continuação do UTF-8 */
+    } else if (((unsigned char)c & 0xC0) != 0x80) {
         lx->coluna++;
     }
     lx->pos++;
@@ -189,7 +189,6 @@ static void consumir_palavra(Lexer *lx) {
 }
 
 
-/* 2.1 - Tabela de símbolos inicial: cada identificador distinto */
 static void registrar_simbolo(Lexer *lx, const Token *t) {
     SimboloLexico *s = tabela_buscar(&lx->simbolos, t->lexema);
     if (s != NULL) {
@@ -210,7 +209,6 @@ static void registrar_simbolo(Lexer *lx, const Token *t) {
 }
 
 
-/* 4.1 e 4.2 - Identificador e palavras reservadas */
 static void automato_identificador(Lexer *lx, size_t inicio, int linha, int coluna) {
     avancar(lx);
     while (eh_parte_ident(atual(lx))) {
@@ -235,7 +233,7 @@ static void automato_identificador(Lexer *lx, size_t inicio, int linha, int colu
     registrar_simbolo(lx, &lx->tokens.itens[lx->tokens.qtd - 1]);
 }
 
-/* 4.3 - Número */
+
 static void automato_numero(Lexer *lx, size_t inicio, int linha, int coluna) {
     while (eh_digito(atual(lx))) {
         avancar(lx);
@@ -262,7 +260,7 @@ static void automato_numero(Lexer *lx, size_t inicio, int linha, int coluna) {
     emitir(lx, TK_NUMERO, inicio, linha, coluna);
 }
 
-/* 4.4 - String */
+
 static void automato_string(Lexer *lx, size_t inicio, int linha, int coluna) {
     char aspa = atual(lx);
     avancar(lx);
@@ -293,7 +291,7 @@ static void automato_string(Lexer *lx, size_t inicio, int linha, int coluna) {
     }
 }
 
-/* 4.9 - Comentário de linha */
+
 static void automato_comentario_linha(Lexer *lx) {
     avancar(lx);
     avancar(lx);
@@ -302,7 +300,7 @@ static void automato_comentario_linha(Lexer *lx) {
     }
 }
 
-/* 4.9 - Comentário de bloco */
+
 static void automato_comentario_bloco(Lexer *lx, int linha, int coluna) {
     avancar(lx);
     avancar(lx);
@@ -321,7 +319,7 @@ static void automato_comentario_bloco(Lexer *lx, int linha, int coluna) {
     }
 }
 
-/* 4.6 - Atribuição, == e === */
+
 static void automato_igual(Lexer *lx, size_t inicio, int linha, int coluna) {
     avancar(lx);
     if (atual(lx) != '=') {
@@ -337,7 +335,7 @@ static void automato_igual(Lexer *lx, size_t inicio, int linha, int coluna) {
     emitir(lx, TK_ESTRITO_IGUAL, inicio, linha, coluna);
 }
 
-/* 4.6 - Negação, != e !== */
+
 static void automato_exclamacao(Lexer *lx, size_t inicio, int linha, int coluna) {
     avancar(lx);
     if (atual(lx) != '=') {
@@ -353,7 +351,7 @@ static void automato_exclamacao(Lexer *lx, size_t inicio, int linha, int coluna)
     emitir(lx, TK_ESTRITO_DIFERENTE, inicio, linha, coluna);
 }
 
-/* 4.6 - < <= > >= */
+
 static void automato_menor_maior(Lexer *lx, size_t inicio, int linha, int coluna,
                                  TipoToken simples, TipoToken com_igual) {
     avancar(lx);
@@ -365,7 +363,7 @@ static void automato_menor_maior(Lexer *lx, size_t inicio, int linha, int coluna
     }
 }
 
-/* 4.7 - && e || */
+
 static void automato_logico(Lexer *lx, size_t inicio, int linha, int coluna,
                             char simbolo, TipoToken tipo) {
     avancar(lx);

@@ -7,34 +7,34 @@
 
 
 typedef enum {
-    /* Palavras reservadas */
+
     TK_LET, TK_CONST, TK_FUNCTION, TK_RETURN,
     TK_IF, TK_ELSE, TK_WHILE, TK_BREAK,
 
-    /* Literais */
+
     TK_NUMERO, TK_STRING, TK_TRUE, TK_FALSE, TK_NULL,
 
-    /* Identificador */
+
     TK_IDENTIFICADOR,
 
-    /* Operadores aritméticos */
+
     TK_MAIS, TK_MENOS, TK_VEZES, TK_DIVIDIDO, TK_RESTO,
 
-    /* Operadores relacionais */
+
     TK_IGUAL, TK_ESTRITO_IGUAL, TK_DIFERENTE, TK_ESTRITO_DIFERENTE,
     TK_MENOR, TK_MENOR_IGUAL, TK_MAIOR, TK_MAIOR_IGUAL,
 
-    /* Operadores lógicos */
+
     TK_E, TK_OU, TK_NAO,
 
-    /* Atribuição */
+
     TK_ATRIBUICAO,
 
-    /* Delimitadores */
+
     TK_ABRE_PAREN, TK_FECHA_PAREN, TK_ABRE_CHAVE, TK_FECHA_CHAVE,
     TK_PONTO_VIRGULA, TK_VIRGULA, TK_PONTO,
 
-    /* Fim de arquivo */
+
     TK_FIM,
 
     TK_QTD_TIPOS
@@ -56,7 +56,6 @@ typedef struct {
 } VetorTokens;
 
 
-/* Entrada da tabela de símbolos inicial (produzida pelo léxico) */
 typedef struct {
     const char *nome;
     int         linha;

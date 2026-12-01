@@ -1,23 +1,3 @@
-/*
- * Análise semântica: percorre a AST com uma pilha de escopos
- * (cada escopo é uma tabela hash) e verifica:
- *   - declaração antes do uso
- *   - redeclaração no mesmo escopo
- *   - escopos aninhados (função e blocos)
- *   - compatibilidade de tipos em atribuições e expressões
- *   - aridade e tipos dos argumentos nas chamadas de função
- *   - atribuição a const, break fora de laço, return fora de função
- *
- * Regras de tipo (JavaScript não declara tipos):
- *   - a variável recebe o tipo do valor da declaração (let x = 3 -> number);
- *     sem valor, fica "desconhecido" e recebe o tipo na primeira atribuição;
- *   - parâmetros começam "desconhecido"; o primeiro argumento com tipo
- *     conhecido define o tipo do parâmetro, e as chamadas seguintes são
- *     verificadas contra ele;
- *   - "desconhecido" é compatível com qualquer tipo; null pode ser atribuído
- *     a qualquer variável.
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -74,8 +54,6 @@ static char *copiar(const char *texto) {
     } while (0)
 
 
-/* ----------------------------- Escopos ------------------------------ */
-
 static void abrir_escopo(Semantico *s, const char *nome) {
     Escopo *e = alocar(sizeof(Escopo));
     tabela_iniciar(&e->tabela, 31);
@@ -88,7 +66,7 @@ static void abrir_escopo(Semantico *s, const char *nome) {
 static void fechar_escopo(Semantico *s) {
     Escopo *e = s->atual;
     s->atual = e->pai;
-    tabela_liberar(&e->tabela, NULL);   /* os símbolos ficam no registro */
+    tabela_liberar(&e->tabela, NULL);
     free(e->nome);
     free(e);
 }
@@ -103,7 +81,7 @@ static Simbolo *buscar(const Semantico *s, const char *nome) {
     return NULL;
 }
 
-/* Declara no escopo atual. Devolve NULL (e gera erro) se já existe. */
+
 static Simbolo *declarar(Semantico *s, const No *no, const char *nome, Categoria cat, Tipo tipo) {
 
     Simbolo *existente = tabela_buscar(&s->atual->tabela, nome);
@@ -138,8 +116,6 @@ static Simbolo *declarar(Semantico *s, const No *no, const char *nome, Categoria
     return sim;
 }
 
-
-/* --------------------------- Expressões ----------------------------- */
 
 static int eh_numerico(Tipo t) {
     return t == TIPO_NUMERO || t == TIPO_DESCONHECIDO;
@@ -203,7 +179,7 @@ static Tipo tipo_binario(Semantico *s, const No *no) {
             }
             return TIPO_BOOLEANO;
 
-        default:    /* == != === !== */
+        default:
             return TIPO_BOOLEANO;
     }
 }
@@ -267,8 +243,7 @@ static Tipo tipo_atribuicao(Semantico *s, const No *no) {
     return valor;
 }
 
-/* O primeiro argumento com tipo conhecido define o tipo do parâmetro;
- * as chamadas seguintes são verificadas contra ele. */
+
 static void verificar_argumentos(Semantico *s, const No *chamada, Simbolo *f, const Tipo *args) {
     for (int i = 0; i < f->num_params; i++) {
         Tipo esperado = f->tipos_params[i];
@@ -363,8 +338,6 @@ static Tipo tipo_expressao(Semantico *s, const No *no) {
 }
 
 
-/* ----------------------------- Comandos ----------------------------- */
-
 static void verificar_condicao(Semantico *s, const No *cond, const char *comando) {
     Tipo t = tipo_expressao(s, cond);
     if (cond != NULL && !eh_logico(t)) {
@@ -372,8 +345,7 @@ static void verificar_condicao(Semantico *s, const No *cond, const char *comando
     }
 }
 
-/* Funções podem ser chamadas antes da declaração (hoisting do JS):
- * por isso são declaradas antes de percorrer os comandos do bloco. */
+
 static void icar_funcoes(Semantico *s, const No *lista) {
 
     for (size_t i = 0; i < lista->qtd_filhos; i++) {
@@ -421,7 +393,7 @@ static void visitar_funcao(Semantico *s, const No *no) {
     s->funcao_atual = f;
     s->dentro_loop = 0;
 
-    visitar_lista(s, ast_filho(no, 1));   /* corpo: mesmo escopo dos parâmetros */
+    visitar_lista(s, ast_filho(no, 1));
 
     s->funcao_atual = funcao_anterior;
     s->dentro_loop = loop_anterior;
@@ -430,7 +402,7 @@ static void visitar_funcao(Semantico *s, const No *no) {
 
 static void visitar_decl_var(Semantico *s, const No *no) {
 
-    /* O valor é analisado antes de declarar: "let x = x;" é erro. */
+
     const No *valor = ast_filho(no, 0);
     Tipo tipo = (valor != NULL) ? tipo_expressao(s, valor) : TIPO_DESCONHECIDO;
 
@@ -533,8 +505,6 @@ static void visitar_lista(Semantico *s, const No *lista) {
 }
 
 
-/* ------------------------------ Público ----------------------------- */
-
 int analisar_semantico(Semantico *s, const No *programa, ListaErros *lista_erros) {
 
     s->atual = NULL;
@@ -548,7 +518,7 @@ int analisar_semantico(Semantico *s, const No *programa, ListaErros *lista_erros
 
     abrir_escopo(s, "global");
 
-    /* Objeto nativo do ambiente JavaScript */
+
     No nativo = { .linha = 0, .coluna = 0 };
     declarar(s, &nativo, "console", CAT_NATIVO, TIPO_OBJETO);
 
@@ -558,7 +528,7 @@ int analisar_semantico(Semantico *s, const No *programa, ListaErros *lista_erros
     return s->erros;
 }
 
-/* Ordena por linha de declaração para imprimir na ordem do código. */
+
 static int comparar_linha(const void *a, const void *b) {
     const Simbolo *x = *(const Simbolo *const *)a;
     const Simbolo *y = *(const Simbolo *const *)b;

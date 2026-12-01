@@ -4,7 +4,6 @@
 #include "tabela.h"
 
 
-/* Função hash djb2 */
 static size_t hash(const char *s) {
     size_t h = 5381;
     while (*s) {
@@ -46,7 +45,7 @@ void *tabela_buscar(const TabelaHash *t, const char *chave) {
     return NULL;
 }
 
-/* Devolve 1 se inseriu, 0 se a chave já existia. */
+
 int tabela_inserir(TabelaHash *t, const char *chave, void *valor) {
 
     if (tabela_buscar(t, chave) != NULL) {

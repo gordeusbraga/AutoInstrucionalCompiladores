@@ -35,7 +35,7 @@ typedef struct Simbolo {
     int        nivel;
     char      *escopo;
 
-    /* Somente funções */
+
     int              num_params;
     Tipo            *tipos_params;
     struct Simbolo **params;
