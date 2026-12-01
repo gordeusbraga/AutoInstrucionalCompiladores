@@ -1,3 +1,10 @@
+/*
+ * Compilador JavaScript - analise lexica, sintatica e semantica
+ * Disciplina: Compiladores - Profa Amanda Danielle Lima de Oliveira
+ * Integrantes: David Henrique de Assis Carvalho
+ *              Matheus Braga Carraro Pedrosa
+ *              Miguel Silva Pinheiro
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include "erros.h"
